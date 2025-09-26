@@ -2,15 +2,18 @@
 using CMPS4110_NorthOaksProj.Models.Chat;
 using CMPS4110_NorthOaksProj.Models.Chat.Dtos;
 using Microsoft.EntityFrameworkCore;
+using CMPS4110_NorthOaksProj.Data.Services.Embeddings;
 
 namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
 {
     public class ChatMessagesService : EntityBaseRepository<ChatMessage>, IChatMessagesService
     {
         private readonly DataContext _context;
-        public ChatMessagesService(DataContext context) : base(context)
+        private readonly MessageEmbeddingService _messageEmbeddings;
+        public ChatMessagesService(DataContext context, MessageEmbeddingService messageEmbeddings) : base(context)
         {
             _context = context;
+            _messageEmbeddings = messageEmbeddings;
         }
         public async Task<IEnumerable<ChatMessageDto>> GetBySession(int sessionId)
         {
@@ -46,6 +49,10 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
             _context.ChatMessages.Add(entity);
             await _context.SaveChangesAsync();
 
+            //  Generate embedding for the new message
+            var vector = await _messageEmbeddings.EmbedMessageAsync(dto.Message);
+            // For now: just logs in console (handled inside MessageEmbeddingService)
+
             return new ChatMessageDto
             {
                 Id = entity.Id,
@@ -55,6 +62,7 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
                 Timestamp = entity.Timestamp
             };
         }
+
 
         public async Task<bool> Delete(int id)
         {
