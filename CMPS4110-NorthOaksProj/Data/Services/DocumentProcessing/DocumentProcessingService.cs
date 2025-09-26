@@ -49,7 +49,7 @@ namespace CMPS4110_NorthOaksProj.Data.Services.DocumentProcessing
                     try
                     {
                         var embedding = GenerateEmbedding(chunkText);
-                        var pointId = await _qdrantService.InsertVectorAsync(embedding, contractId, index);
+                        var pointId = await _qdrantService.InsertVectorAsync(embedding, contractId, index, chunkText);
 
                         embeddings.Add(new ContractEmbedding
                         {

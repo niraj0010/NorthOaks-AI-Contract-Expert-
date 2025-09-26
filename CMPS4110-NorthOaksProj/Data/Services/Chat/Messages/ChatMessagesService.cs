@@ -3,6 +3,7 @@ using CMPS4110_NorthOaksProj.Models.Chat;
 using CMPS4110_NorthOaksProj.Models.Chat.Dtos;
 using Microsoft.EntityFrameworkCore;
 using CMPS4110_NorthOaksProj.Data.Services.Embeddings;
+using CMPS4110_NorthOaksProj.Data.Services.QDrant;
 
 namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
 {
@@ -10,10 +11,12 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
     {
         private readonly DataContext _context;
         private readonly MessageEmbeddingService _messageEmbeddings;
-        public ChatMessagesService(DataContext context, MessageEmbeddingService messageEmbeddings) : base(context)
+        private readonly IQdrantService _qdrantService;
+        public ChatMessagesService(DataContext context, MessageEmbeddingService messageEmbeddings, IQdrantService qdrantservice) : base(context)
         {
             _context = context;
             _messageEmbeddings = messageEmbeddings;
+            _qdrantService = qdrantservice;
         }
         public async Task<IEnumerable<ChatMessageDto>> GetBySession(int sessionId)
         {
@@ -49,9 +52,18 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
             _context.ChatMessages.Add(entity);
             await _context.SaveChangesAsync();
 
-            //  Generate embedding for the new message
+            // 1. Generate embedding for the new message
             var vector = await _messageEmbeddings.EmbedMessageAsync(dto.Message);
-            // For now: just logs in console (handled inside MessageEmbeddingService)
+
+            // 2. Search in Qdrant for similar contract chunks
+            var results = await _qdrantService.SearchSimilarAsync(vector, limit: 5);
+
+            // 3. Log results (or use them later in RAG)
+            foreach (var r in results)
+            {
+                Console.WriteLine($"[Qdrant] score={r.Score} | contract={r.ContractId} | chunk={r.ChunkText}");
+            }
+
 
             return new ChatMessageDto
             {
@@ -62,6 +74,7 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Chat.Messages
                 Timestamp = entity.Timestamp
             };
         }
+
 
 
         public async Task<bool> Delete(int id)

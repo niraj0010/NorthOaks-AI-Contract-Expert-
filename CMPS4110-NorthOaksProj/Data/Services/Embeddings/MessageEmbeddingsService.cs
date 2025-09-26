@@ -15,9 +15,9 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Embeddings
             _logger = logger;
         }
 
-        /// <summary>
+        
         /// Generate an embedding vector for a single user message (not stored in DB).
-        /// </summary>
+        
         public async Task<float[]> EmbedMessageAsync(string message, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(message))
@@ -36,9 +36,9 @@ namespace CMPS4110_NorthOaksProj.Data.Services.Embeddings
             return vector;
         }
 
-        /// <summary>
+        
         /// Generate embeddings for multiple user messages (not stored in DB).
-        /// </summary>
+        
         public async Task<float[][]> EmbedMessagesAsync(IEnumerable<string> messages, CancellationToken ct = default)
         {
             if (messages == null || !messages.Any())
