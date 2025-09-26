@@ -5,3 +5,14 @@
 # Ignore accidentally added top-level files if they’re outside the project
 !/CMPS4110-NorthOaksProj/CMPS4110-NorthOaksProj/**
 CMPS4110-NorthOaksProj/UploadedContracts
+
+
+# Qdrant runtime data (do NOT version control this)
+CMPS4110-NorthOaksProj/qdrant_storage/
+
+# Uploaded contract files (runtime only)
+CMPS4110-NorthOaksProj/UploadedContracts/
+
+# Ollama / model artifacts (if downloaded locally)
+CMPS4110-NorthOaksProj/Resources/
+*.onnx
