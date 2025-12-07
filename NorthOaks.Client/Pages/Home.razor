@@ -28,7 +28,7 @@
                 <button type="button" class="sb-link sb-button-link" @onclick="OpenUploadModal">
                     <i class="bi bi-upload"></i><span>Upload</span>
                 </button>
-                <NavLink href="/settings" class="sb-link" Match="NavLinkMatch.Prefix">
+                <NavLink href="/profile" class="sb-link" Match="NavLinkMatch.Prefix">
                     <i class="bi bi-gear"></i><span>Settings</span>
                 </NavLink>
             </nav>
@@ -193,10 +193,10 @@
             {
                 /* =================== CONTRACTS FILTER + SORT =================== */
                 var filtered = contracts
-                    .Where(c => string.IsNullOrEmpty(searchTerm)
-                                || CleanFileName(c.FileName).Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
-                                || (c.UploadedBy ?? "").Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                .Where(c => string.IsNullOrEmpty(searchTerm)
+                || CleanFileName(c.FileName).Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+                || (c.UploadedBy ?? "").Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
                 if (pinOnly)
                     filtered = filtered.Where(c => IsPinned(c.Id)).ToList();
@@ -243,7 +243,7 @@
                     {
                         "uploaded_asc" or "uploaded_desc" => s => s.CreatedDate,
                         "name_asc" or "name_desc" or "uploader_asc" or "uploader_desc"
-                            => s => BuildComparisonTitle(s),
+                        => s => BuildComparisonTitle(s),
                         _ => s => s.CreatedDate
                     };
 
@@ -279,9 +279,9 @@
                         @if (activeTab == "comparisons")
                         {
                             var paginatedSessions = comparisonFiltered
-                                .Skip((currentPage - 1) * pageSize)
-                                .Take(pageSize)
-                                .ToList();
+                            .Skip((currentPage - 1) * pageSize)
+                            .Take(pageSize)
+                            .ToList();
 
                             @foreach (var session in paginatedSessions)
                             {
@@ -293,14 +293,19 @@
                                         <div class="card shadow-sm mb-3 h-100">
                                             <div class="card-body d-flex flex-column">
 
-                                               <button type="button"
+
+                                                <button type="button"
+
                                                         class="card-menu"
                                                         title="More actions"
                                                         @onclick="@(e => OnComparisonMenuClick(session.Id))"
                                                         @onclick:stopPropagation="true">
                                                     <i class="bi bi-three-dots-vertical"></i>
+
                                                     </button>   
-                                                
+                                          
+
+
 
                                                 <!-- title (same style as contracts) -->
                                                 <h5 class="card-title fw-bold contract-title mb-2">
@@ -371,8 +376,6 @@
                                     <div class="comparison-row-icon">
                                         <i class="bi bi-files"></i>
                                     </div>
-
-                                   
                                     <button type="button"
                                             class="card-menu comparison-menu"
                                             title="More actions"
@@ -400,13 +403,16 @@
                         <div class="list-group">
                             @foreach (var c in page)
                             {
-                                <div class="contract-row mb-2 position-relative">
+                                <div class="contract-row mb-4 position-relative">
                                     <ContractList Id="@c.Id"
                                                   FileName="@CleanFileName(c.FileName)"
                                                   UploadDate="@c.UploadDate"
                                                   UploadedBy="@c.UploadedBy"
                                                   UserId="@c.UserId"
                                                   OnDelete="DeleteContract" />
+                                                  IsPublic="@c.IsPublic"
+                                                  OnToggleVisibility="ToggleVisibility"
+                                                 OnDelete="DeleteContract" />
                                 </div>
                             }
                         </div>
